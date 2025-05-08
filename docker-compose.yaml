@@ -1,6 +1,5 @@
-version: '3.8'
-
 services:
+  # Main FastAPI application service
   web:
     build: .
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
@@ -14,6 +13,7 @@ services:
     networks:
       - steer
 
+  # Nginx reverse proxy for SSL termination and request routing
   nginx:
     image: nginx:1.21.1-alpine
     volumes:
@@ -28,15 +28,17 @@ services:
       - steer
       - electron-updater
 
-
+  # Redis for caching and message broker
   redis:
     image: "redis:alpine"
     networks:
       - steer
 
 networks:
+  # Internal network for backend services
   steer:
     driver: bridge
+  # External network for electron app updates
   electron-updater:
     name: electron-release-server_electron-updater
     external: true
